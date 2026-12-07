@@ -1,0 +1,11 @@
+{
+  "id": "Sts2RlBridge",
+  "name": "STS2 RL Bridge",
+  "author": "TBD",
+  "description": "Exposes combat state and actions over local TCP for RL training.",
+  "version": "v0.0.1",
+  "has_pck": false,
+  "has_dll": true,
+  "min_game_version": "TBD",
+  "affects_gameplay": true
+}

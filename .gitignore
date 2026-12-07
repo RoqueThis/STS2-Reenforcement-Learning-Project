@@ -2,3 +2,13 @@ __pycache__/
 *.py[cod]
 .venv/
 ray_results/
+
+# Mod build output and per-developer settings
+mod/bin/
+mod/obj/
+mod/local.props
+
+# Never commit game files or decompiled game code
+decompiled/
+*.pck
+sts2.dll

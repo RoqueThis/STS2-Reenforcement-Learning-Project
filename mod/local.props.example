@@ -1,0 +1,9 @@
+<!--
+PLAN: Copy to local.props (gitignored) and set your own game install path.
+Read by Sts2RlBridge.csproj and deploy.ps1.
+-->
+<Project>
+  <PropertyGroup>
+    <STS2_GAME_DIR>C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2</STS2_GAME_DIR>
+  </PropertyGroup>
+</Project>

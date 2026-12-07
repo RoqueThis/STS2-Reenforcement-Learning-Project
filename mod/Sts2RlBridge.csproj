@@ -1,0 +1,14 @@
+<!--
+PLAN: Project file for the Sts2RlBridge mod (net9.0 class library).
+- Imports local.props (per-developer, gitignored) for STS2_GAME_DIR.
+- References sts2.dll, 0Harmony.dll, GodotSharp.dll from $(STS2_GAME_DIR)\data_sts2_windows_x86_64 with Private=false.
+- Post-build target copies Sts2RlBridge.dll + Sts2RlBridge.json to $(STS2_GAME_DIR)\mods\Sts2RlBridge\.
+- Generate the real file from the Alchyr ModTemplate-StS2 template and merge these settings in.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="local.props" Condition="Exists('local.props')" />
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>Sts2RlBridge</AssemblyName>
+  </PropertyGroup>
+</Project>
