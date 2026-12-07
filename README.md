@@ -46,6 +46,9 @@ docker version
 docker run --rm --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi
 ```
 
+The first Docker GPU test downloads the CUDA image. It should then display
+your GPU. You do not need to run `uv sync` before these commands.
+
 In VS Code, run **Dev Containers: Reopen in Container**. The first build
 downloads several GB of dependencies. In the container terminal run:
 
@@ -73,6 +76,31 @@ and fails if the lockfile is out of date.
   integration for the distribution. If the Docker GPU command fails, check the
   WSL 2 backend, Linux container mode, and driver. See
   [Docker's GPU guide](https://docs.docker.com/desktop/features/gpu/).
+- If Docker reports **permission denied** connecting to `/var/run/docker.sock`,
+  check the socket and your groups:
+
+  ```bash
+  docker context show
+  ls -l /var/run/docker.sock
+  id -nG
+  ```
+
+  If the context is `default`, the socket belongs to group `docker`, and your
+  user is not in that group, add your user and start a shell with the new group:
+
+  ```bash
+  sudo usermod -aG docker "$USER"
+  newgrp docker
+  docker version
+  ```
+
+  On Ubuntu 26.04, if `newgrp` is not found, install it with
+  `sudo apt install util-linux-extra` and retry `newgrp docker`. Alternatively,
+  sign out of WSL and start a new login session after adding the group. Restart
+  the VS Code WSL connection if it still uses the old group membership.
+  **Docker group membership grants root-equivalent privileges** on the Docker
+  host; only add trusted users. If the socket or context differs, investigate
+  that configuration rather than changing the socket permissions.
 - If the GPU is visible to Docker but PyTorch cannot use it, rebuild the
   container and check that `torch.version.cuda` prints `12.4`; see
   [NVIDIA's WSL guide](https://docs.nvidia.com/cuda/wsl-user-guide/index.html).
