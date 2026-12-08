@@ -1,14 +1,41 @@
-<!--
-PLAN: Project file for the Sts2RlBridge mod (net9.0 class library).
-- Imports local.props (per-developer, gitignored) for STS2_GAME_DIR.
-- References sts2.dll, 0Harmony.dll, GodotSharp.dll from $(STS2_GAME_DIR)\data_sts2_windows_x86_64 with Private=false.
-- Post-build target copies Sts2RlBridge.dll + Sts2RlBridge.json to $(STS2_GAME_DIR)\mods\Sts2RlBridge\.
-- Generate the real file from the Alchyr ModTemplate-StS2 template and merge these settings in.
--->
-<Project Sdk="Microsoft.NET.Sdk">
+<!-- Uses the Alchyr Godot 4.5.1 / net9.0 mod setup and game-local references.
+     local.props supplies STS2_GAME_DIR; build output and manifest go to the game mods folder. -->
+<Project Sdk="Godot.NET.Sdk/4.5.1">
   <Import Project="local.props" Condition="Exists('local.props')" />
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <AssemblyName>Sts2RlBridge</AssemblyName>
+    <ImplicitUsings>true</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
   </PropertyGroup>
+
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);MSB3270</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Condition="Exists('$(STS2_GAME_DIR)\data_sts2_windows_x86_64')">
+    <Reference Include="0Harmony">
+      <HintPath>$(STS2_GAME_DIR)\data_sts2_windows_x86_64\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="sts2">
+      <HintPath>$(STS2_GAME_DIR)\data_sts2_windows_x86_64\sts2.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="GodotSharp">
+      <HintPath>$(STS2_GAME_DIR)\data_sts2_windows_x86_64\GodotSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="CopyToModsFolderOnBuild" AfterTargets="PostBuildEvent">
+    <PropertyGroup>
+      <ModOutputDir>$(STS2_GAME_DIR)\mods\Sts2RlBridge\</ModOutputDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(ModOutputDir)" />
+    <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\Sts2RlBridge.json"
+          DestinationFolder="$(ModOutputDir)" />
+  </Target>
 </Project>

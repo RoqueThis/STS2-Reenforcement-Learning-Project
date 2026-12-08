@@ -6,6 +6,6 @@
   "version": "v0.0.1",
   "has_pck": false,
   "has_dll": true,
-  "min_game_version": "TBD",
+  "min_game_version": "0.114.0",
   "affects_gameplay": true
 }

@@ -1,5 +1,22 @@
-// PLAN: Mod entry point.
-// - [ModInitializer] method called by the game's mod loader.
-// - Applies Harmony patches (SpeedPatches, hooks in StateExporter/ActionExecutor).
-// - Starts BridgeServer on a background thread (port from env var STS2RL_PORT, default 15600).
-// - Logs a startup line so we can confirm the mod loaded.
+using Godot;
+using MegaCrit.Sts2.Core.Modding;
+
+namespace Sts2RlBridge;
+
+[ModInitializer(nameof(Initialize))]
+public partial class ModEntry : Node
+{
+    public static void Initialize()
+    {
+        GD.Print("[Sts2RlBridge] Hello from the mod initializer.");
+        if (System.Environment.GetEnvironmentVariable("STS2RL_ENABLED") != "1")
+            return;
+
+        if (Engine.GetMainLoop() is not SceneTree tree)
+            throw new InvalidOperationException("Cannot start the bridge without a Godot scene tree.");
+
+        var server = new BridgeServer();
+        tree.Root.AddChild(server);
+        server.Start();
+    }
+}

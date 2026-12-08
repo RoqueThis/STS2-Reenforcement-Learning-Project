@@ -1,4 +1,167 @@
-// PLAN: Handle `start_combat`.
-// - Create an Ironclad combat with the requested seed, deck, relics, max HP and enemies.
-// - Clean up the previous combat/run so episodes can repeat.
-// - Prefer the game's own combat creation or dev-console code; record findings in docs/mod-notes.md.
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Characters;
+using MegaCrit.Sts2.Core.Models.Encounters;
+using MegaCrit.Sts2.Core.Multiplayer;
+using MegaCrit.Sts2.Core.Nodes;
+using MegaCrit.Sts2.Core.Rooms;
+using MegaCrit.Sts2.Core.Runs;
+using MegaCrit.Sts2.Core.Saves;
+
+namespace Sts2RlBridge;
+
+public sealed class CombatStarter
+{
+    private bool _started;
+    private bool _mustRestart;
+    private bool _replayValid;
+    private readonly List<string> _replayStates = new();
+    private readonly List<object> _replayActions = new();
+
+    public Player? Player { get; private set; }
+    public CombatState? State { get; private set; }
+    public string? Seed { get; private set; }
+    public string? Encounter { get; private set; }
+    public string? Outcome { get; private set; }
+
+    public async Task<object> StartAsync(string seed)
+    {
+        if (string.IsNullOrWhiteSpace(seed) || seed.Length > 20)
+            throw new ArgumentException("Seed must be 1 to 20 characters and cannot be all whitespace.");
+        if (_mustRestart)
+            throw new InvalidOperationException("The bridge is in an uncertain state. Restart the game.");
+
+        var game = NGame.Instance ?? throw new InvalidOperationException("The game has not initialized.");
+        await game.GameStartupComplete.WaitAsync(TimeSpan.FromSeconds(60));
+        if (_started)
+        {
+            if (Outcome is null)
+                throw new InvalidOperationException("A battle is already active or failed to start. Restart the game if it failed.");
+            try
+            {
+                await game.ReturnToMainMenu().WaitAsync(TimeSpan.FromSeconds(60));
+            }
+            catch
+            {
+                _mustRestart = true;
+                throw;
+            }
+            if (RunManager.Instance.DebugOnlyGetState() is not null)
+            {
+                _mustRestart = true;
+                throw new InvalidOperationException("The previous run was not cleaned up.");
+            }
+            CombatManager.Instance.CombatWon -= OnCombatWon;
+            CombatManager.Instance.CombatEnded -= OnCombatEnded;
+            Player = null;
+            State = null;
+            Outcome = null;
+            _started = false;
+        }
+        else if (RunManager.Instance.DebugOnlyGetState() is not null)
+        {
+            throw new InvalidOperationException("A run is already active outside the bridge.");
+        }
+
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(seed));
+        var encounter = (hash[0] % 3) switch
+        {
+            0 => ModelDb.Encounter<NibbitsWeak>().ToMutable(),
+            1 => ModelDb.Encounter<ToadpolesWeak>().ToMutable(),
+            _ => ModelDb.Encounter<FuzzyWurmCrawlerWeak>().ToMutable()
+        };
+        var unlocks = SaveManager.Instance.GenerateUnlockStateFromProgress();
+        var playerId = new NetSingleplayerGameService().NetId;
+        var player = Player.CreateForNewRun<Ironclad>(unlocks, playerId);
+        var acts = ActModel.GetDefaultList();
+        var manager = CombatManager.Instance;
+        var turnStarted = new TaskCompletionSource<CombatState>(TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnTurnStarted(CombatState state)
+        {
+            if (state.CurrentSide == CombatSide.Player)
+                turnStarted.TrySetResult(state);
+        }
+
+        _started = true;
+        _replayValid = false;
+        _replayStates.Clear();
+        _replayActions.Clear();
+        Player = player;
+        Seed = seed;
+        Encounter = encounter.Id.ToString();
+        manager.CombatWon += OnCombatWon;
+        manager.CombatEnded += OnCombatEnded;
+        manager.TurnStarted += OnTurnStarted;
+        try
+        {
+            await game.StartNewSingleplayerRun(
+                player, false, acts, Array.Empty<ModifierModel>(), seed, GameMode.Standard, false)
+                .WaitAsync(TimeSpan.FromSeconds(60));
+            await RunManager.Instance.EnterRoomDebug(RoomType.Monster, model: encounter, showTransition: false)
+                .WaitAsync(TimeSpan.FromSeconds(60));
+            var state = await turnStarted.Task.WaitAsync(TimeSpan.FromSeconds(60));
+            State = state;
+            await ActionExecutor.WaitForDecisionAsync(this);
+            var snapshot = StateExporter.Snapshot(this);
+            _replayStates.Add(JsonSerializer.Serialize(snapshot));
+            _replayValid = true;
+            return snapshot;
+        }
+        finally
+        {
+            manager.TurnStarted -= OnTurnStarted;
+        }
+    }
+
+    private void OnCombatWon(CombatRoom _) => Outcome = "combat_won";
+
+    private void OnCombatEnded(CombatRoom _)
+    {
+        if (Outcome is null && Player?.Creature.IsDead == true)
+            Outcome = "combat_lost";
+    }
+
+    public async Task<object> ExecuteAndRecordAsync(string type, int? cardIndex, int? targetIndex)
+    {
+        if (_mustRestart)
+            throw new InvalidOperationException("The bridge is in an uncertain state. Restart the game.");
+        try
+        {
+            var snapshot = await ActionExecutor.ExecuteAsync(this, type, cardIndex, targetIndex);
+            if (_replayValid)
+            {
+                _replayActions.Add(new { type, card_index = cardIndex, target_index = targetIndex });
+                _replayStates.Add(JsonSerializer.Serialize(snapshot));
+            }
+            return snapshot;
+        }
+        catch (InvalidActionException)
+        {
+            throw;
+        }
+        catch
+        {
+            _replayValid = false;
+            if (_started && State is not null)
+                _mustRestart = true;
+            throw;
+        }
+    }
+
+    public object GetReplay()
+    {
+        if (!_replayValid || Seed is null)
+            throw new InvalidOperationException("No complete replay trace is available for this battle.");
+        return new
+        {
+            type = "replay",
+            format = 1,
+            game_version = NGame.GetGameVersion(),
+            trace = new { seed = Seed, states = _replayStates.ToArray(), actions = _replayActions.ToArray() }
+        };
+    }
+}
