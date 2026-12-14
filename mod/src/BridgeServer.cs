@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using Godot;
 using MegaCrit.Sts2.Core.Nodes;
+using MegaCrit.Sts2.Core.Saves;
 
 namespace Sts2RlBridge;
 
@@ -139,20 +140,35 @@ public partial class BridgeServer : Node
                 }
                 else if (type.GetString() == "status")
                 {
-                    response = await OnMainThreadAsync(() => new
+                    response = await OnMainThreadAsync(() =>
                     {
-                        type = "status_ok",
-                        on_main_thread = NGame.IsMainThread(),
-                        time_scale = Engine.TimeScale,
-                        ready = NGame.Instance?.GameStartupComplete.IsCompletedSuccessfully == true
+                        var ready = NGame.Instance?.GameStartupComplete.IsCompletedSuccessfully == true;
+                        return new
+                        {
+                            type = "status_ok",
+                            on_main_thread = NGame.IsMainThread(),
+                            time_scale = Engine.TimeScale,
+                            ready,
+                            tutorials_suppressed = ready && TutorialPatches.IsApplied() &&
+                                SaveManager.Instance.SeenFtue("sts2rl_tutorial_probe")
+                        };
                     }, cancellationToken);
                 }
                 else if (type.GetString() == "start_combat")
                 {
                     if (!request.TryGetProperty("seed", out var seed) || seed.ValueKind != JsonValueKind.String)
                         response = Error("start_combat requires a string seed.");
+                    else if (request.TryGetProperty("encounter", out var encounter) &&
+                        encounter.ValueKind != JsonValueKind.String)
+                        response = Error("encounter must be a string.");
                     else
-                        response = await OnMainThreadAsync(() => _combatStarter.StartAsync(seed.GetString()!), cancellationToken);
+                        response = await OnMainThreadAsync(() => _combatStarter.StartAsync(
+                            seed.GetString()!, encounter.ValueKind == JsonValueKind.Undefined ? null : encounter.GetString()),
+                            cancellationToken);
+                }
+                else if (type.GetString() == "get_encounters")
+                {
+                    response = await OnMainThreadAsync(CombatStarter.GetEncounters, cancellationToken);
                 }
                 else if (type.GetString() == "get_state")
                 {

@@ -1,59 +1,64 @@
-"""PLAN: Socket client for the bridge.
+"""Client for the newline-delimited JSON game bridge."""
 
-- Connects to host.docker.internal:<port> (configurable), sends hello, checks versions.
-- Methods: start_combat(), send_action(), set_speed(), close().
-- Timeouts and reconnect handling.
-"""
 import json
 import socket
-from typing import Tuple
-from sts2_rl.protocol import CardState, CombatState, EnemyState
+import time
 
 
 class STS2SocketClient:
-    """Newline-delimited JSON TCP client for connecting to mock_server or the live STS2 mod."""
-
-    def __init__(self, host: str = "127.0.0.1", port: int = 8080, timeout: float = 10.0):
-        self.host = host
-        self.port = port
-        self.timeout = timeout
-        self.sock: socket.socket = None
+    def __init__(self, host="127.0.0.1", port=15600, token=None, timeout=120):
+        self.host, self.port, self.token, self.timeout = host, port, token, timeout
+        self.sock = None
         self.reader = None
+        self.game_version = None
 
     def connect(self):
         if self.sock is not None:
-            self.close()
+            raise RuntimeError("Bridge is already connected")
         self.sock = socket.create_connection((self.host, self.port), timeout=self.timeout)
         self.reader = self.sock.makefile("r", encoding="utf-8")
+        hello = {"type": "hello", "protocol_version": 1}
+        if self.token:
+            hello["token"] = self.token
+        try:
+            self.game_version = self.request(hello, "hello_ok")["game_version"]
+            deadline = time.monotonic() + self.timeout
+            while time.monotonic() < deadline:
+                status = self.request({"type": "status"}, "status_ok")
+                if status["ready"]:
+                    if not status["tutorials_suppressed"]:
+                        raise RuntimeError("Bridge tutorial suppression is not active")
+                    return
+                time.sleep(1)
+            raise TimeoutError("Game did not become ready")
+        except Exception:
+            self.close()
+            raise
 
-    def reset(self, scenario: str = "random") -> CombatState:
-        if self.sock is None:
-            self.connect()
-        resp = self._send_recv({"cmd": "RESET", "scenario": scenario})
-        return self._parse_state(resp["state"])
-
-    def step(self, action_id: int) -> Tuple[CombatState, float, bool]:
-        resp = self._send_recv({"cmd": "STEP", "action_id": int(action_id)})
-        return self._parse_state(resp["state"]), float(resp["reward"]), bool(resp["done"])
-
-    def _send_recv(self, payload: dict) -> dict:
-        raw = json.dumps(payload) + "\n"
-        self.sock.sendall(raw.encode("utf-8"))
+    def request(self, message, expected):
+        if self.sock is None or self.reader is None:
+            raise RuntimeError("Bridge is not connected")
+        self.sock.sendall((json.dumps(message) + "\n").encode("utf-8"))
         line = self.reader.readline()
         if not line:
-            raise ConnectionError("STS2 server closed the TCP connection.")
-        return json.loads(line)
+            raise ConnectionError("Bridge closed the connection")
+        response = json.loads(line)
+        if response.get("type") == "error":
+            raise RuntimeError(f"Bridge error: {response.get('message')}")
+        if response.get("type") != expected:
+            raise RuntimeError(f"Expected {expected}, received {response.get('type')}")
+        return response
 
-    @staticmethod
-    def _parse_state(data: dict) -> CombatState:
-        data["hand"] = [CardState(**c) for c in data.get("hand", [])]
-        data["enemies"] = [EnemyState(**e) for e in data.get("enemies", [])]
-        return CombatState(**data)
+    def start_combat(self, seed, encounter="act1"):
+        return self.request({"type": "start_combat", "seed": seed, "encounter": encounter}, "state")
+
+    def action(self, action):
+        return self.request({"type": "action", "action": action}, "state")
 
     def close(self):
-        if self.reader:
+        if self.reader is not None:
             self.reader.close()
             self.reader = None
-        if self.sock:
+        if self.sock is not None:
             self.sock.close()
             self.sock = None

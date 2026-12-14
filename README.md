@@ -1,13 +1,76 @@
 # STS2-Reenforcement-Learning-Project
 A Slay The Spire 2 re-enforcement model that plays through the base game.
 
+## Latest results
+
+The headless run was stopped after 10 PPO iterations. On the same 100 Act 1
+evaluation cases, PPO averaged **-0.004** reward, greedy **0.077**, and random
+**-1.313**. PPO beat random but did not yet match greedy in this evaluation.
+
+![PPO, greedy, and random reward comparison](results/act1-20261214/reward.png)
+
+[Metrics](results/act1-20261214/metrics.json) |
+[Checkpoint](results/act1-20261214/checkpoint/)
+
+## Headless Act 1 PPO
+
+The trainer uses the real game through the mod, not the test simulator. With
+Steam running, enable the Sts2RlBridge mod in the game settings, close the
+game, then run on Windows:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\mod\deploy.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\mod\start.ps1 -TimeScale 20
+```
+
+In the GPU dev container, rebuild after dependency changes and run:
+
+```bash
+python -m training.train_ppo --host host.docker.internal --iterations 600 --eval-interval 10 --episodes 100
+```
+
+Use `--help` for batch size, learning rate, GPU, output directory and other
+options. Only one bridge client/game instance is used. A full run can take
+many hours; the game, Steam, Docker, and this computer must remain running.
+Battles can update modded game progress and Steam cloud data. A bridge error
+stops training; after an interrupted fight, restart the game before retrying.
+The installed game version may differ from the mod's originally tested version.
+
+The callback records completed rollout rewards. Evaluation uses the same
+100 seeded, round-robin Act 1 encounter cases for random, greedy and PPO,
+including elites and bosses. Greedy estimates immediate damage for the
+starting Strike and Bash, accounting for strength, weak, vulnerable and block;
+otherwise it plays Defend or ends the turn. It is an approximation: the bridge
+does not export all card damage modifiers. Random chooses uniformly among
+legal actions. The reward is the change in player HP divided by maximum HP,
+plus 1 for victory or minus 1 for defeat. Burning Blood healing is included.
+
+Each new `results/run-*` directory contains tracked `metrics.json` and
+`reward.png`, plus a single overwritten RLlib `checkpoint` saved at each
+evaluation. Raw Ray logs remain local. The graph shows per-iteration rollout
+rewards, deterministic PPO evaluation means and baseline means. A vertical line
+marks the first *measured* PPO mean at or above greedy, if there is one; this
+is not a guarantee of lasting improvement. Evaluation-boundary rollout
+samples are included in the plotted rollout means but not used for training.
+
+To re-evaluate a saved checkpoint, stop training first (the bridge accepts one
+client), finish or restart any interrupted fight, and run:
+
+```bash
+python -m sts2_rl.eval_live --host host.docker.internal --checkpoint results/run-YYYYMMDD-HHMMSS/checkpoint --episodes 100
+```
+
+The encoded state is partial and uses a generic feature for non-starter cards;
+strong performance or complete understanding of every encounter is not
+guaranteed. See [protocol.md](docs/protocol.md) for bridge details.
+
 ## GPU development container
 
 This container provides Python 3.11, CUDA-enabled PyTorch 2.5.1 (CUDA 12.4),
 Ray RLlib 2.40.0, and Gymnasium 1.0.0. RLlib uses Gymnasium, the maintained
 successor to Gym. The same image works with the RTX 3060 and RTX 4060; each
-developer uses their own local GPU. This is a training-stack setup, not yet a
-Slay the Spire 2 environment or a connection to the game.
+developer uses their own local GPU. The Windows game/mod and Linux training
+container communicate through the bridge described above.
 
 ### Prerequisites on each Windows machine
 

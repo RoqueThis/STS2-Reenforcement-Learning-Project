@@ -1,4 +1,5 @@
 using Godot;
+using HarmonyLib;
 using MegaCrit.Sts2.Core.Modding;
 
 namespace Sts2RlBridge;
@@ -15,6 +16,7 @@ public partial class ModEntry : Node
         if (Engine.GetMainLoop() is not SceneTree tree)
             throw new InvalidOperationException("Cannot start the bridge without a Godot scene tree.");
 
+        new Harmony(TutorialPatches.HarmonyId).CreateClassProcessor(typeof(TutorialPatches)).Patch();
         var server = new BridgeServer();
         tree.Root.AddChild(server);
         server.Start();

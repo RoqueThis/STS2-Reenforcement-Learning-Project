@@ -1,0 +1,935 @@
+{
+  "config": {
+    "host": "host.docker.internal",
+    "port": 15600,
+    "iterations": 600,
+    "eval_interval": 10,
+    "episodes": 100,
+    "batch_size": 256,
+    "minibatch_size": 64,
+    "sgd_epochs": 5,
+    "learning_rate": 0.0003,
+    "seed": 42,
+    "gpu": "auto",
+    "output": "/workspace/results/act1-20261214"
+  },
+  "status": "stopped",
+  "game_version": "v0.115.0",
+  "cases": [
+    {
+      "game_seed": "E42_0",
+      "encounter": "ENCOUNTER.BYGONE_EFFIGY_ELITE"
+    },
+    {
+      "game_seed": "E42_1",
+      "encounter": "ENCOUNTER.BYRDONIS_ELITE"
+    },
+    {
+      "game_seed": "E42_2",
+      "encounter": "ENCOUNTER.CEREMONIAL_BEAST_BOSS"
+    },
+    {
+      "game_seed": "E42_3",
+      "encounter": "ENCOUNTER.CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "game_seed": "E42_4",
+      "encounter": "ENCOUNTER.FLYCONID_NORMAL"
+    },
+    {
+      "game_seed": "E42_5",
+      "encounter": "ENCOUNTER.FOGMOG_NORMAL"
+    },
+    {
+      "game_seed": "E42_6",
+      "encounter": "ENCOUNTER.FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "game_seed": "E42_7",
+      "encounter": "ENCOUNTER.INKLETS_NORMAL"
+    },
+    {
+      "game_seed": "E42_8",
+      "encounter": "ENCOUNTER.MAWLER_NORMAL"
+    },
+    {
+      "game_seed": "E42_9",
+      "encounter": "ENCOUNTER.NIBBITS_NORMAL"
+    },
+    {
+      "game_seed": "E42_10",
+      "encounter": "ENCOUNTER.NIBBITS_WEAK"
+    },
+    {
+      "game_seed": "E42_11",
+      "encounter": "ENCOUNTER.OVERGROWTH_CRAWLERS"
+    },
+    {
+      "game_seed": "E42_12",
+      "encounter": "ENCOUNTER.PHROG_PARASITE_ELITE"
+    },
+    {
+      "game_seed": "E42_13",
+      "encounter": "ENCOUNTER.RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "game_seed": "E42_14",
+      "encounter": "ENCOUNTER.SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "game_seed": "E42_15",
+      "encounter": "ENCOUNTER.SLIMES_NORMAL"
+    },
+    {
+      "game_seed": "E42_16",
+      "encounter": "ENCOUNTER.SLIMES_WEAK"
+    },
+    {
+      "game_seed": "E42_17",
+      "encounter": "ENCOUNTER.SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "game_seed": "E42_18",
+      "encounter": "ENCOUNTER.SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "game_seed": "E42_19",
+      "encounter": "ENCOUNTER.THE_KIN_BOSS"
+    },
+    {
+      "game_seed": "E42_20",
+      "encounter": "ENCOUNTER.VANTOM_BOSS"
+    },
+    {
+      "game_seed": "E42_21",
+      "encounter": "ENCOUNTER.VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "game_seed": "E42_22",
+      "encounter": "ENCOUNTER.BYGONE_EFFIGY_ELITE"
+    },
+    {
+      "game_seed": "E42_23",
+      "encounter": "ENCOUNTER.BYRDONIS_ELITE"
+    },
+    {
+      "game_seed": "E42_24",
+      "encounter": "ENCOUNTER.CEREMONIAL_BEAST_BOSS"
+    },
+    {
+      "game_seed": "E42_25",
+      "encounter": "ENCOUNTER.CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "game_seed": "E42_26",
+      "encounter": "ENCOUNTER.FLYCONID_NORMAL"
+    },
+    {
+      "game_seed": "E42_27",
+      "encounter": "ENCOUNTER.FOGMOG_NORMAL"
+    },
+    {
+      "game_seed": "E42_28",
+      "encounter": "ENCOUNTER.FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "game_seed": "E42_29",
+      "encounter": "ENCOUNTER.INKLETS_NORMAL"
+    },
+    {
+      "game_seed": "E42_30",
+      "encounter": "ENCOUNTER.MAWLER_NORMAL"
+    },
+    {
+      "game_seed": "E42_31",
+      "encounter": "ENCOUNTER.NIBBITS_NORMAL"
+    },
+    {
+      "game_seed": "E42_32",
+      "encounter": "ENCOUNTER.NIBBITS_WEAK"
+    },
+    {
+      "game_seed": "E42_33",
+      "encounter": "ENCOUNTER.OVERGROWTH_CRAWLERS"
+    },
+    {
+      "game_seed": "E42_34",
+      "encounter": "ENCOUNTER.PHROG_PARASITE_ELITE"
+    },
+    {
+      "game_seed": "E42_35",
+      "encounter": "ENCOUNTER.RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "game_seed": "E42_36",
+      "encounter": "ENCOUNTER.SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "game_seed": "E42_37",
+      "encounter": "ENCOUNTER.SLIMES_NORMAL"
+    },
+    {
+      "game_seed": "E42_38",
+      "encounter": "ENCOUNTER.SLIMES_WEAK"
+    },
+    {
+      "game_seed": "E42_39",
+      "encounter": "ENCOUNTER.SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "game_seed": "E42_40",
+      "encounter": "ENCOUNTER.SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "game_seed": "E42_41",
+      "encounter": "ENCOUNTER.THE_KIN_BOSS"
+    },
+    {
+      "game_seed": "E42_42",
+      "encounter": "ENCOUNTER.VANTOM_BOSS"
+    },
+    {
+      "game_seed": "E42_43",
+      "encounter": "ENCOUNTER.VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "game_seed": "E42_44",
+      "encounter": "ENCOUNTER.BYGONE_EFFIGY_ELITE"
+    },
+    {
+      "game_seed": "E42_45",
+      "encounter": "ENCOUNTER.BYRDONIS_ELITE"
+    },
+    {
+      "game_seed": "E42_46",
+      "encounter": "ENCOUNTER.CEREMONIAL_BEAST_BOSS"
+    },
+    {
+      "game_seed": "E42_47",
+      "encounter": "ENCOUNTER.CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "game_seed": "E42_48",
+      "encounter": "ENCOUNTER.FLYCONID_NORMAL"
+    },
+    {
+      "game_seed": "E42_49",
+      "encounter": "ENCOUNTER.FOGMOG_NORMAL"
+    },
+    {
+      "game_seed": "E42_50",
+      "encounter": "ENCOUNTER.FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "game_seed": "E42_51",
+      "encounter": "ENCOUNTER.INKLETS_NORMAL"
+    },
+    {
+      "game_seed": "E42_52",
+      "encounter": "ENCOUNTER.MAWLER_NORMAL"
+    },
+    {
+      "game_seed": "E42_53",
+      "encounter": "ENCOUNTER.NIBBITS_NORMAL"
+    },
+    {
+      "game_seed": "E42_54",
+      "encounter": "ENCOUNTER.NIBBITS_WEAK"
+    },
+    {
+      "game_seed": "E42_55",
+      "encounter": "ENCOUNTER.OVERGROWTH_CRAWLERS"
+    },
+    {
+      "game_seed": "E42_56",
+      "encounter": "ENCOUNTER.PHROG_PARASITE_ELITE"
+    },
+    {
+      "game_seed": "E42_57",
+      "encounter": "ENCOUNTER.RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "game_seed": "E42_58",
+      "encounter": "ENCOUNTER.SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "game_seed": "E42_59",
+      "encounter": "ENCOUNTER.SLIMES_NORMAL"
+    },
+    {
+      "game_seed": "E42_60",
+      "encounter": "ENCOUNTER.SLIMES_WEAK"
+    },
+    {
+      "game_seed": "E42_61",
+      "encounter": "ENCOUNTER.SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "game_seed": "E42_62",
+      "encounter": "ENCOUNTER.SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "game_seed": "E42_63",
+      "encounter": "ENCOUNTER.THE_KIN_BOSS"
+    },
+    {
+      "game_seed": "E42_64",
+      "encounter": "ENCOUNTER.VANTOM_BOSS"
+    },
+    {
+      "game_seed": "E42_65",
+      "encounter": "ENCOUNTER.VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "game_seed": "E42_66",
+      "encounter": "ENCOUNTER.BYGONE_EFFIGY_ELITE"
+    },
+    {
+      "game_seed": "E42_67",
+      "encounter": "ENCOUNTER.BYRDONIS_ELITE"
+    },
+    {
+      "game_seed": "E42_68",
+      "encounter": "ENCOUNTER.CEREMONIAL_BEAST_BOSS"
+    },
+    {
+      "game_seed": "E42_69",
+      "encounter": "ENCOUNTER.CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "game_seed": "E42_70",
+      "encounter": "ENCOUNTER.FLYCONID_NORMAL"
+    },
+    {
+      "game_seed": "E42_71",
+      "encounter": "ENCOUNTER.FOGMOG_NORMAL"
+    },
+    {
+      "game_seed": "E42_72",
+      "encounter": "ENCOUNTER.FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "game_seed": "E42_73",
+      "encounter": "ENCOUNTER.INKLETS_NORMAL"
+    },
+    {
+      "game_seed": "E42_74",
+      "encounter": "ENCOUNTER.MAWLER_NORMAL"
+    },
+    {
+      "game_seed": "E42_75",
+      "encounter": "ENCOUNTER.NIBBITS_NORMAL"
+    },
+    {
+      "game_seed": "E42_76",
+      "encounter": "ENCOUNTER.NIBBITS_WEAK"
+    },
+    {
+      "game_seed": "E42_77",
+      "encounter": "ENCOUNTER.OVERGROWTH_CRAWLERS"
+    },
+    {
+      "game_seed": "E42_78",
+      "encounter": "ENCOUNTER.PHROG_PARASITE_ELITE"
+    },
+    {
+      "game_seed": "E42_79",
+      "encounter": "ENCOUNTER.RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "game_seed": "E42_80",
+      "encounter": "ENCOUNTER.SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "game_seed": "E42_81",
+      "encounter": "ENCOUNTER.SLIMES_NORMAL"
+    },
+    {
+      "game_seed": "E42_82",
+      "encounter": "ENCOUNTER.SLIMES_WEAK"
+    },
+    {
+      "game_seed": "E42_83",
+      "encounter": "ENCOUNTER.SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "game_seed": "E42_84",
+      "encounter": "ENCOUNTER.SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "game_seed": "E42_85",
+      "encounter": "ENCOUNTER.THE_KIN_BOSS"
+    },
+    {
+      "game_seed": "E42_86",
+      "encounter": "ENCOUNTER.VANTOM_BOSS"
+    },
+    {
+      "game_seed": "E42_87",
+      "encounter": "ENCOUNTER.VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "game_seed": "E42_88",
+      "encounter": "ENCOUNTER.BYGONE_EFFIGY_ELITE"
+    },
+    {
+      "game_seed": "E42_89",
+      "encounter": "ENCOUNTER.BYRDONIS_ELITE"
+    },
+    {
+      "game_seed": "E42_90",
+      "encounter": "ENCOUNTER.CEREMONIAL_BEAST_BOSS"
+    },
+    {
+      "game_seed": "E42_91",
+      "encounter": "ENCOUNTER.CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "game_seed": "E42_92",
+      "encounter": "ENCOUNTER.FLYCONID_NORMAL"
+    },
+    {
+      "game_seed": "E42_93",
+      "encounter": "ENCOUNTER.FOGMOG_NORMAL"
+    },
+    {
+      "game_seed": "E42_94",
+      "encounter": "ENCOUNTER.FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "game_seed": "E42_95",
+      "encounter": "ENCOUNTER.INKLETS_NORMAL"
+    },
+    {
+      "game_seed": "E42_96",
+      "encounter": "ENCOUNTER.MAWLER_NORMAL"
+    },
+    {
+      "game_seed": "E42_97",
+      "encounter": "ENCOUNTER.NIBBITS_NORMAL"
+    },
+    {
+      "game_seed": "E42_98",
+      "encounter": "ENCOUNTER.NIBBITS_WEAK"
+    },
+    {
+      "game_seed": "E42_99",
+      "encounter": "ENCOUNTER.OVERGROWTH_CRAWLERS"
+    }
+  ],
+  "baselines": {
+    "random": {
+      "episodes": 100,
+      "mean_reward": -1.3130000000000002,
+      "std_reward": 1.135763674802113,
+      "wins": 27,
+      "rewards": [
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        0.6625,
+        0.5125,
+        -2.0,
+        -2.0,
+        0.875,
+        -2.0,
+        -2.0,
+        -2.0,
+        0.6375,
+        -2.0,
+        0.7625,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        0.4125,
+        -2.0,
+        0.6,
+        0.15000000000000002,
+        0.6375,
+        -2.0,
+        -2.0,
+        -2.0,
+        0.42499999999999993,
+        -2.0,
+        0.08750000000000013,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -1.9999999999999998,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        0.725,
+        0.48749999999999993,
+        -2.0,
+        -2.0,
+        0.5625,
+        -2.0,
+        -2.0,
+        -2.0,
+        0.8875,
+        -2.0,
+        0.625,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        0.3375,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        0.9375,
+        0.2875,
+        -1.9999999999999998,
+        -2.0,
+        0.44999999999999996,
+        -2.0,
+        -2.0,
+        -2.0,
+        0.7,
+        -2.0,
+        0.625,
+        0.2124999999999999,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        0.6,
+        0.25,
+        0.3749999999999999,
+        -2.0,
+        0.875,
+        -2.0
+      ]
+    },
+    "greedy": {
+      "episodes": 100,
+      "mean_reward": 0.07712499999999996,
+      "std_reward": 1.11922832651564,
+      "wins": 78,
+      "rewards": [
+        -2.0,
+        0.25,
+        -2.0,
+        0.6124999999999999,
+        0.75,
+        0.19999999999999996,
+        0.9375,
+        0.6,
+        0.5874999999999999,
+        0.5125,
+        0.9125,
+        0.4374999999999999,
+        -2.0,
+        0.2749999999999999,
+        0.825,
+        0.6625,
+        0.825,
+        0.75,
+        0.6499999999999999,
+        -2.0,
+        -2.0,
+        0.6875,
+        -2.0,
+        0.4375,
+        -2.0,
+        0.825,
+        0.7999999999999999,
+        -2.0,
+        0.95,
+        0.825,
+        0.8624999999999999,
+        0.6124999999999999,
+        0.85,
+        0.7249999999999999,
+        -2.0,
+        0.2124999999999999,
+        0.8875,
+        0.6625,
+        0.8624999999999999,
+        0.7749999999999999,
+        0.55,
+        -2.0,
+        -2.0,
+        0.625,
+        -2.0,
+        0.3125,
+        -2.0,
+        0.6749999999999999,
+        0.5874999999999999,
+        0.47499999999999987,
+        1.0,
+        0.7749999999999999,
+        0.825,
+        0.34999999999999987,
+        0.9249999999999999,
+        0.4374999999999999,
+        -2.0,
+        0.44999999999999996,
+        0.9874999999999999,
+        0.6625,
+        0.9624999999999999,
+        0.6749999999999999,
+        0.7999999999999999,
+        -2.0,
+        -2.0,
+        0.625,
+        -2.0,
+        0.375,
+        -2.0,
+        0.6124999999999999,
+        0.5874999999999999,
+        0.4375,
+        1.0,
+        0.7625,
+        0.7999999999999999,
+        0.375,
+        0.9249999999999999,
+        0.4999999999999999,
+        -2.0,
+        0.5875,
+        0.9874999999999999,
+        0.75,
+        0.825,
+        0.625,
+        0.5999999999999999,
+        -2.0,
+        -2.0,
+        0.6875,
+        0.21250000000000002,
+        0.25,
+        -2.0,
+        0.6124999999999999,
+        0.8374999999999999,
+        0.5999999999999999,
+        1.0,
+        0.8125,
+        0.725,
+        0.34999999999999987,
+        0.9125,
+        0.4999999999999999
+      ]
+    }
+  },
+  "iterations": [
+    {
+      "iteration": 1,
+      "train_reward_mean": -1.179166666666667,
+      "rollout_rewards": [
+        -2.0,
+        -2.0,
+        0.42499999999999993,
+        0.25,
+        -1.9999999999999998,
+        -2.0,
+        -2.0,
+        0.4125,
+        -2.0,
+        0.7625,
+        -2.0,
+        -2.0
+      ],
+      "timesteps_total": 256
+    },
+    {
+      "iteration": 2,
+      "train_reward_mean": -1.0250000000000001,
+      "rollout_rewards": [
+        -2.0,
+        -2.0,
+        0.16249999999999998,
+        0.3375,
+        -2.0,
+        0.7249999999999999,
+        -2.0,
+        -2.0,
+        0.2999999999999998,
+        0.17499999999999993,
+        -2.0,
+        -2.0
+      ],
+      "timesteps_total": 512
+    },
+    {
+      "iteration": 3,
+      "train_reward_mean": -0.90625,
+      "rollout_rewards": [
+        0.575,
+        0.7124999999999999,
+        0.575,
+        -2.0,
+        0.6499999999999999,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0,
+        0.6124999999999999
+      ],
+      "timesteps_total": 768
+    },
+    {
+      "iteration": 4,
+      "train_reward_mean": -0.8352272727272727,
+      "rollout_rewards": [
+        -2.0,
+        0.36250000000000004,
+        0.6375,
+        -2.0,
+        -2.0,
+        -2.0,
+        0.7,
+        0.44999999999999996,
+        -2.0,
+        -2.0,
+        0.6625
+      ],
+      "timesteps_total": 1024
+    },
+    {
+      "iteration": 5,
+      "train_reward_mean": -0.9305555555555556,
+      "rollout_rewards": [
+        0.29999999999999993,
+        0.26249999999999996,
+        -2.0,
+        0.6,
+        -2.0,
+        -2.0,
+        -2.0,
+        0.4625,
+        -2.0
+      ],
+      "timesteps_total": 1280
+    },
+    {
+      "iteration": 6,
+      "train_reward_mean": -0.465,
+      "rollout_rewards": [
+        0.4375,
+        0.36250000000000004,
+        0.5125,
+        0.9375,
+        0.575,
+        -2.0,
+        -2.0,
+        -2.0,
+        0.5249999999999999,
+        -2.0
+      ],
+      "timesteps_total": 1536
+    },
+    {
+      "iteration": 7,
+      "train_reward_mean": -0.5479166666666667,
+      "rollout_rewards": [
+        -2.0,
+        0.30000000000000004,
+        0.26249999999999984,
+        0.8999999999999999,
+        -2.0,
+        0.17499999999999982,
+        -2.0,
+        0.875,
+        0.36249999999999993,
+        0.55,
+        -2.0,
+        -2.0
+      ],
+      "timesteps_total": 1792
+    },
+    {
+      "iteration": 8,
+      "train_reward_mean": -0.5386363636363636,
+      "rollout_rewards": [
+        -2.0,
+        0.38749999999999984,
+        -2.0,
+        0.9375,
+        0.9125,
+        -2.0,
+        -1.9999999999999998,
+        0.7,
+        -2.0,
+        0.7374999999999999,
+        0.4
+      ],
+      "timesteps_total": 2048
+    },
+    {
+      "iteration": 9,
+      "train_reward_mean": 0.1052083333333333,
+      "rollout_rewards": [
+        0.575,
+        -2.0,
+        0.9249999999999999,
+        -2.0,
+        0.3374999999999999,
+        0.7999999999999999,
+        0.4874999999999998,
+        0.875,
+        0.30000000000000004,
+        0.20000000000000007,
+        0.375,
+        0.38749999999999996
+      ],
+      "timesteps_total": 2304
+    },
+    {
+      "iteration": 10,
+      "train_reward_mean": -0.8488636363636364,
+      "rollout_rewards": [
+        0.3125,
+        0.3749999999999999,
+        0.44999999999999996,
+        -2.0,
+        -2.0,
+        -2.0,
+        0.9125,
+        -2.0,
+        -2.0,
+        0.6124999999999999,
+        -2.0
+      ],
+      "timesteps_total": 2560
+    }
+  ],
+  "evaluations": [
+    {
+      "episodes": 100,
+      "mean_reward": -0.004000000000000055,
+      "std_reward": 1.1390166811772338,
+      "wins": 76,
+      "rewards": [
+        -2.0,
+        0.23750000000000004,
+        -2.0,
+        0.6749999999999999,
+        0.5125,
+        0.23749999999999993,
+        0.9375,
+        0.6,
+        0.7124999999999999,
+        0.41249999999999987,
+        0.9249999999999999,
+        0.2875,
+        -2.0,
+        0.12499999999999989,
+        0.9249999999999999,
+        0.5374999999999999,
+        0.8875,
+        0.4374999999999999,
+        0.6499999999999999,
+        -2.0,
+        -2.0,
+        0.5375,
+        -2.0,
+        0.4375,
+        -2.0,
+        0.6749999999999999,
+        0.7,
+        -2.0,
+        0.9249999999999999,
+        0.8624999999999999,
+        0.7,
+        0.48749999999999993,
+        0.9125,
+        0.6249999999999999,
+        -2.0,
+        0.23749999999999993,
+        0.8875,
+        0.7249999999999999,
+        0.9624999999999999,
+        0.5874999999999999,
+        0.55,
+        -2.0,
+        -2.0,
+        0.6,
+        -2.0,
+        0.23750000000000004,
+        -2.0,
+        0.575,
+        0.5499999999999999,
+        0.24999999999999978,
+        0.9375,
+        0.7749999999999999,
+        0.825,
+        0.47499999999999987,
+        0.9249999999999999,
+        0.5624999999999999,
+        -2.0,
+        0.36249999999999993,
+        0.8875,
+        0.5374999999999999,
+        1.0,
+        0.6749999999999999,
+        0.41249999999999987,
+        -2.0,
+        -2.0,
+        0.6,
+        -2.0,
+        -2.0,
+        -2.0,
+        0.7374999999999999,
+        0.5625,
+        0.2875,
+        1.0,
+        0.6499999999999999,
+        0.48750000000000004,
+        0.36249999999999993,
+        0.9249999999999999,
+        0.5624999999999999,
+        -2.0,
+        0.55,
+        0.825,
+        0.6624999999999999,
+        0.875,
+        0.5499999999999999,
+        0.5125,
+        -2.0,
+        -2.0,
+        0.6,
+        -2.0,
+        0.17500000000000004,
+        -2.0,
+        0.6749999999999999,
+        0.6499999999999999,
+        0.5374999999999999,
+        0.95,
+        0.875,
+        0.725,
+        0.6499999999999999,
+        0.9125,
+        0.20000000000000007
+      ],
+      "iteration": 10
+    }
+  ],
+  "stop_reason": "Stopped after iteration 10 at user request.",
+  "checkpoint_iteration": 10
+}

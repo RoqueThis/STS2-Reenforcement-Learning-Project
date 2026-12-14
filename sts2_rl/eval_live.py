@@ -1,69 +1,41 @@
+"""Evaluate a saved RLlib checkpoint against matched greedy and random baselines."""
+
 import argparse
-import time
-import numpy as np
-from sb3_contrib import MaskablePPO
+import json
+from pathlib import Path
+
+from ray.rllib.policy.policy import Policy
+
+from sts2_rl.benchmark import evaluate, evaluation_cases
 from sts2_rl.env import STS2CombatEnv
+from training.train_ppo import register_model
 
 
-def run_live_evaluation(model_path: str | None, episodes: int, step_delay: float):
-    env = STS2CombatEnv(use_socket=True)
-    model = None
-
-    if model_path:
-        print(f"Loading MaskablePPO model from {model_path}...")
-        model = MaskablePPO.load(model_path, env=env)
-    else:
-        print("No --model-path provided; running valid random actions to test live bridge.")
-
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--checkpoint", required=True)
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=15600)
+    parser.add_argument("--episodes", type=int, default=100)
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+    if args.episodes < 1:
+        parser.error("--episodes must be positive")
+    register_model()
+    checkpoint = Path(args.checkpoint) / "policies" / "default_policy"
+    policy = Policy.from_checkpoint(str(checkpoint))
+    env = STS2CombatEnv({"host": args.host, "port": args.port})
     try:
-        for ep in range(1, episodes + 1):
-            obs, info = env.reset()
-            done = False
-            ep_reward = 0.0
-            steps = 0
-
-            print(f"\n--- Starting Live Episode {ep}/{episodes} ---")
-            while not done:
-                mask = env.action_masks()
-                legal_actions = np.flatnonzero(mask)
-
-                if len(legal_actions) == 0:
-                    raise RuntimeError("Action mask returned zero legal actions.")
-
-                if model is not None:
-                    action, _ = model.predict(obs, action_masks=mask, deterministic=True)
-                    action = int(action)
-                else:
-                    action = int(np.random.choice(legal_actions))
-
-                obs, reward, terminated, truncated, info = env.step(action)
-                ep_reward += float(reward)
-                steps += 1
-                done = terminated or truncated
-
-                if step_delay > 0:
-                    time.sleep(step_delay)
-
-            print(f"Episode {ep} finished in {steps} steps | Total reward: {ep_reward:.2f}")
+        env.client.connect()
+        cases = evaluation_cases(env, args.episodes, args.seed)
+        result = {name: evaluate(env, cases, policy, args.seed) for name, policy in (
+            ("random", "random"), ("greedy", "greedy"),
+            ("ppo", lambda obs: policy.compute_single_action(obs, explore=False)[0]),
+        )}
+        print(json.dumps(result, indent=2))
     finally:
         env.close()
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Evaluate MaskablePPO against live Slay the Spire 2")
-    parser.add_argument(
-        "--model-path",
-        type=str,
-        default=None,
-        help="Path to trained .zip checkpoint (e.g. sts2_combat_ppo.zip). Omit for random legal actions.",
-    )
-    parser.add_argument("--episodes", type=int, default=3, help="Number of live combat episodes to run")
-    parser.add_argument(
-        "--delay",
-        type=float,
-        default=0.25,
-        help="Optional pause in seconds between actions so you can watch card animations",
-    )
-    args = parser.parse_args()
-
-    run_live_evaluation(model_path=args.model_path, episodes=args.episodes, step_delay=args.delay)
+    main()

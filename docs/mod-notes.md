@@ -9,6 +9,8 @@ code here; record class/method names, hook points and gotchas only.
 - The installed v0.114.0 game reached the main menu and loaded the mod with `--headless`, `SteamAppId=2868840`, and `SteamGameId=2868840` set in the launch environment. A direct launch without the Steam app ID failed Steam initialization.
 - Headless battles reached Ironclad's play phase with five strikes, four defends, one bash, and no potions. `TEST1`, `TEST3`, and `TEST14` completed against three distinct weak encounters; both wins and losses and resets after each were exercised.
 - A `TEST1` action/state trace matched both a second headless execution and a visible execution on this game build. Watching the visible window remains a manual check.
+- `Overgrowth.AllEncounters` lists 22 Act 1 encounters in v0.114.0, including three elites and three bosses. Each was started and played through to a loss headlessly; Vantom was also exercised with card plays and replayed.
+- On v0.115.0, the Act 1 bridge test completed all 22 encounters headlessly, including card plays against an elite and a boss and a boss replay.
 
 ## Hook points (verified against v0.114.0)
 - [x] Player turn started: `MegaCrit.Sts2.Core.Combat.CombatManager.SetupPlayerTurn`; `MegaCrit.Sts2.Core.Combat.CombatStateTracker.OnTurnStarted`.
@@ -23,3 +25,4 @@ code here; record class/method names, hook points and gotchas only.
 - `FightConsoleCmd.FightArgs` exposes an encounter ID and RNG seed; custom pre-combat deck/relic setup still needs validation.
 - `CombatManager.SetupPlayerTurn`, `EndPlayerTurnPhaseOneInternal`, `EndPlayerTurnPhaseTwoInternal`, and `EndCombatInternal` are non-public hooks.
 - The bridge uses `NGame.StartNewSingleplayerRun`, `RunManager.EnterRoomDebug`, `CardModel.TryManualPlay`, and `ActionQueueSynchronizer.RequestEnqueue` for `EndPlayerTurnAction`; it does not skip animations with Harmony.
+- While the bridge is enabled, a Harmony prefix on `SaveManager.SeenFtue` suppresses tutorial checks without changing the saved FTUE preference.

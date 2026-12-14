@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 .venv/
 ray_results/
+sts2_combat_ppo.zip
 
 # Mod build output and per-developer settings
 mod/bin/

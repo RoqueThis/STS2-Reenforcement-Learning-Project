@@ -4,6 +4,7 @@ using System.Text.Json;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Acts;
 using MegaCrit.Sts2.Core.Models.Characters;
 using MegaCrit.Sts2.Core.Models.Encounters;
 using MegaCrit.Sts2.Core.Multiplayer;
@@ -19,6 +20,7 @@ public sealed class CombatStarter
     private bool _started;
     private bool _mustRestart;
     private bool _replayValid;
+    private bool _selectedEncounter;
     private readonly List<string> _replayStates = new();
     private readonly List<object> _replayActions = new();
 
@@ -28,7 +30,23 @@ public sealed class CombatStarter
     public string? Encounter { get; private set; }
     public string? Outcome { get; private set; }
 
-    public async Task<object> StartAsync(string seed)
+    public static object GetEncounters() => new
+    {
+        type = "encounters",
+        encounters = Act1Encounters().Select(encounter => new
+        {
+            id = encounter.Id.ToString(),
+            category = encounter.RoomType == RoomType.Monster && encounter.IsWeak
+                ? "weak"
+                : encounter.RoomType.ToString().ToLowerInvariant(),
+            monsters = encounter.AllPossibleMonsters.Select(monster => monster.Id.ToString()).ToArray()
+        }).ToArray()
+    };
+
+    private static EncounterModel[] Act1Encounters() => ModelDb.Act<Overgrowth>().AllEncounters
+        .OrderBy(encounter => encounter.Id.ToString(), StringComparer.Ordinal).ToArray();
+
+    public async Task<object> StartAsync(string seed, string? encounterSelection = null)
     {
         if (string.IsNullOrWhiteSpace(seed) || seed.Length > 20)
             throw new ArgumentException("Seed must be 1 to 20 characters and cannot be all whitespace.");
@@ -37,6 +55,28 @@ public sealed class CombatStarter
 
         var game = NGame.Instance ?? throw new InvalidOperationException("The game has not initialized.");
         await game.GameStartupComplete.WaitAsync(TimeSpan.FromSeconds(60));
+
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(seed));
+        EncounterModel encounter;
+        if (encounterSelection is null)
+        {
+            encounter = (hash[0] % 3) switch
+            {
+                0 => ModelDb.Encounter<NibbitsWeak>(),
+                1 => ModelDb.Encounter<ToadpolesWeak>(),
+                _ => ModelDb.Encounter<FuzzyWurmCrawlerWeak>()
+            };
+        }
+        else
+        {
+            var encounters = Act1Encounters();
+            encounter = encounterSelection == "act1"
+                ? encounters[hash[0] % encounters.Length]
+                : encounters.FirstOrDefault(candidate => candidate.Id.ToString() == encounterSelection)
+                    ?? throw new ArgumentException("Unknown Act 1 encounter. Use get_encounters to list valid IDs.");
+        }
+        encounter = encounter.ToMutable();
+
         if (_started)
         {
             if (Outcome is null)
@@ -67,13 +107,6 @@ public sealed class CombatStarter
             throw new InvalidOperationException("A run is already active outside the bridge.");
         }
 
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(seed));
-        var encounter = (hash[0] % 3) switch
-        {
-            0 => ModelDb.Encounter<NibbitsWeak>().ToMutable(),
-            1 => ModelDb.Encounter<ToadpolesWeak>().ToMutable(),
-            _ => ModelDb.Encounter<FuzzyWurmCrawlerWeak>().ToMutable()
-        };
         var unlocks = SaveManager.Instance.GenerateUnlockStateFromProgress();
         var playerId = new NetSingleplayerGameService().NetId;
         var player = Player.CreateForNewRun<Ironclad>(unlocks, playerId);
@@ -93,6 +126,7 @@ public sealed class CombatStarter
         Player = player;
         Seed = seed;
         Encounter = encounter.Id.ToString();
+        _selectedEncounter = encounterSelection is not null;
         manager.CombatWon += OnCombatWon;
         manager.CombatEnded += OnCombatEnded;
         manager.TurnStarted += OnTurnStarted;
@@ -156,12 +190,20 @@ public sealed class CombatStarter
     {
         if (!_replayValid || Seed is null)
             throw new InvalidOperationException("No complete replay trace is available for this battle.");
+        var trace = new Dictionary<string, object>
+        {
+            ["seed"] = Seed,
+            ["states"] = _replayStates.ToArray(),
+            ["actions"] = _replayActions.ToArray()
+        };
+        if (_selectedEncounter)
+            trace["encounter"] = Encounter!;
         return new
         {
             type = "replay",
             format = 1,
             game_version = NGame.GetGameVersion(),
-            trace = new { seed = Seed, states = _replayStates.ToArray(), actions = _replayActions.ToArray() }
+            trace
         };
     }
 }

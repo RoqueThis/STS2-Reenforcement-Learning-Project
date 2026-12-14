@@ -17,15 +17,15 @@
 
   <ItemGroup>
     <Reference Include="0Harmony">
-      <HintPath>refs/0Harmony.dll</HintPath>
+      <HintPath>$(STS2_GAME_DIR)\data_sts2_windows_x86_64\0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="sts2">
-      <HintPath>refs/sts2.dll</HintPath>
+      <HintPath>$(STS2_GAME_DIR)\data_sts2_windows_x86_64\sts2.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="GodotSharp">
-      <HintPath>refs/GodotSharp.dll</HintPath>
+      <HintPath>$(STS2_GAME_DIR)\data_sts2_windows_x86_64\GodotSharp.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

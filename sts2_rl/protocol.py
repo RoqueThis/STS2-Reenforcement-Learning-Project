@@ -1,30 +1,20 @@
-"""PLAN: Python mirror of docs/protocol.md.
+"""Stable discrete action encoding for the bridge's legal actions."""
 
-- PROTOCOL_VERSION constant (must match the mod).
-- Typed dicts/dataclasses for the state and action messages.
-- Helpers to encode/decode newline-delimited JSON.
-"""
-from dataclasses import dataclass, field, asdict
-from typing import List, Dict, Any, Optional
+from dataclasses import asdict, dataclass, field
 import json
 
-# Fixed discrete action space size:
-# Actions 0..9: Play card at hand index 0..9 (targeting enemy 0 if targeted)
-# Actions 10..19: Play card at hand index 0..9 targeting enemy 1
-# Actions 20..29: Play card at hand index 0..9 targeting enemy 2
-# Action 30: End Turn
-MAX_HAND_SIZE = 10
-MAX_ENEMIES = 3
-END_TURN_ACTION = MAX_HAND_SIZE * MAX_ENEMIES  # 30
-ACTION_SPACE_SIZE = END_TURN_ACTION + 1       # 31
+MAX_HAND_SIZE = 20
+MAX_ENEMIES = 10
+ACTION_SPACE_SIZE = 1 + MAX_HAND_SIZE * (MAX_ENEMIES + 1)
+END_TURN_ACTION = MAX_HAND_SIZE * MAX_ENEMIES
 
 
 @dataclass
 class CardState:
     card_id: str
     cost: int
-    card_type: str          # "ATTACK", "SKILL", "POWER", "STATUS", "CURSE"
-    target_type: str        # "ENEMY", "ALL_ENEMIES", "SELF", "NONE"
+    card_type: str
+    target_type: str
     damage: int = 0
     block: int = 0
     magic: int = 0
@@ -53,29 +43,40 @@ class CombatState:
     energy: int
     max_energy: int
     turn: int
-    hand: List[CardState] = field(default_factory=list)
+    hand: list[CardState] = field(default_factory=list)
     draw_pile_count: int = 0
     discard_pile_count: int = 0
-    enemies: List[EnemyState] = field(default_factory=list)
-    player_powers: Dict[str, int] = field(default_factory=dict)
+    enemies: list[EnemyState] = field(default_factory=list)
+    player_powers: dict[str, int] = field(default_factory=dict)
     done: bool = False
     won: bool = False
 
-    def to_json(self) -> str:
+    def to_json(self):
         return json.dumps(asdict(self))
 
     @staticmethod
-    def from_json(raw: str) -> "CombatState":
+    def from_json(raw):
         data = json.loads(raw)
-        data["hand"] = [CardState(**c) for c in data.get("hand", [])]
-        data["enemies"] = [EnemyState(**e) for e in data.get("enemies", [])]
+        data["hand"] = [CardState(**card) for card in data.get("hand", [])]
+        data["enemies"] = [EnemyState(**enemy) for enemy in data.get("enemies", [])]
         return CombatState(**data)
 
 
-def decode_action(action_id: int) -> Dict[str, Any]:
-    """Converts discrete integer action ID into a structured command."""
+def decode_action(action_id):
     if action_id == END_TURN_ACTION:
         return {"type": "END_TURN"}
-    target_idx = action_id // MAX_HAND_SIZE
-    hand_idx = action_id % MAX_HAND_SIZE
-    return {"type": "PLAY_CARD", "hand_index": hand_idx, "target_index": target_idx}
+    return {"type": "PLAY_CARD", "hand_index": action_id % MAX_HAND_SIZE,
+            "target_index": action_id // MAX_HAND_SIZE}
+
+
+def action_index(action, hand_size, enemy_count):
+    if action["type"] == "end_turn":
+        return 0
+    if action["type"] != "play_card":
+        raise ValueError(f"Unsupported action: {action['type']}")
+    card, target = action["card_index"], action.get("target_index")
+    if type(card) is not int or not 0 <= card < min(hand_size, MAX_HAND_SIZE):
+        raise ValueError(f"Invalid card index: {card}")
+    if target is not None and (type(target) is not int or not 0 <= target < min(enemy_count, MAX_ENEMIES)):
+        raise ValueError(f"Invalid target index: {target}")
+    return 1 + card * (MAX_ENEMIES + 1) + (0 if target is None else target + 1)

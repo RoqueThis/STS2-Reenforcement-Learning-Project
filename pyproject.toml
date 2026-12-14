@@ -8,8 +8,7 @@ dependencies = [
     "gymnasium==1.0.0",
     "numpy==1.26.4",
     "pyarrow==17.0.0",
-    "stable-baselines3>=2.8.0",
-    "sb3-contrib>=2.8.0",
+    "matplotlib>=3.9,<4",
 ]
 
 [tool.uv]
