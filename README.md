@@ -12,6 +12,35 @@ evaluation cases, PPO averaged **-0.004** reward, greedy **0.077**, and random
 [Metrics](results/act1-20261214/metrics.json) |
 [Checkpoint](results/act1-20261214/checkpoint/)
 
+## Watch the checkpoint play
+
+With Steam running and the game closed, deploy the bridge from Windows:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\mod\deploy.ps1
+```
+
+Enable the bridge mod in the game's settings, close the game, and start it
+visibly:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\mod\start.ps1 -Visible
+```
+
+In the dev container, from the repository root, run:
+
+```bash
+python -m sts2_rl.watch_live --host host.docker.internal
+```
+
+This plays one Act 1 fight using the published checkpoint and prints each
+action. Use `--episodes 3` for more fights, `--delay 0.5` to change the pause
+between actions, or `--encounter ENCOUNTER.VANTOM_BOSS` to select a fight.
+For Python running on Windows, omit `--host`. Use `--help` for all options.
+The runner connects to an already-running bridge; it does not switch an
+existing headless game into visible mode. If interrupted mid-fight, restart
+the game before starting a new fight.
+
 ## Headless Act 1 PPO
 
 The trainer uses the real game through the mod, not the test simulator. With
