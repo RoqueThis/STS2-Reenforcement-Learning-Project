@@ -15,22 +15,22 @@
     <NoWarn>$(NoWarn);MSB3270</NoWarn>
   </PropertyGroup>
 
-  <ItemGroup Condition="Exists('$(STS2_GAME_DIR)\data_sts2_windows_x86_64')">
+  <ItemGroup>
     <Reference Include="0Harmony">
-      <HintPath>$(STS2_GAME_DIR)\data_sts2_windows_x86_64\0Harmony.dll</HintPath>
+      <HintPath>refs/0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="sts2">
-      <HintPath>$(STS2_GAME_DIR)\data_sts2_windows_x86_64\sts2.dll</HintPath>
+      <HintPath>refs/sts2.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="GodotSharp">
-      <HintPath>$(STS2_GAME_DIR)\data_sts2_windows_x86_64\GodotSharp.dll</HintPath>
+      <HintPath>refs/GodotSharp.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
 
-  <Target Name="CopyToModsFolderOnBuild" AfterTargets="PostBuildEvent">
+  <Target Name="CopyToModsFolderOnBuild" AfterTargets="PostBuildEvent" Condition="'$(SkipModCopy)' != 'true'">
     <PropertyGroup>
       <ModOutputDir>$(STS2_GAME_DIR)\mods\Sts2RlBridge\</ModOutputDir>
     </PropertyGroup>
